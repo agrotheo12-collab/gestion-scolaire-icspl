@@ -8,6 +8,7 @@ from app.routers.auth import router as auth_router
 from app.routers.stats import router as stats_router
 from app.routers.classes import router as classes_router
 from app.routers.eleves import router as eleves_router
+from app.routers.matieres import router as matieres_router
 
 
 @asynccontextmanager
@@ -40,6 +41,7 @@ app.include_router(auth_router)
 app.include_router(stats_router)
 app.include_router(classes_router)
 app.include_router(eleves_router)
+app.include_router(matieres_router)
 
 
 @app.get(
