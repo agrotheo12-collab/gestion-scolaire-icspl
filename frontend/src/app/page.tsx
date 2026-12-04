@@ -1,14 +1,64 @@
 "use client";
 
 import { useState } from "react";
+import axios from "axios";
+import api from "@/lib/api";
 
 export default function Home() {
   const [email, setEmail] = useState("admin@icspl.edu.ht");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    setErrorMessage("");
+    setSuccessMessage("");
+    setLoading(true);
+
+    try {
+      const response = await api.post("/auth/login", {
+        email,
+        password,
+      });
+
+      const { access_token, token_type } = response.data;
+
+      if (!access_token) {
+        throw new Error("Le serveur n'a pas retourné de jeton d'accès.");
+      }
+
+      sessionStorage.setItem("icspl_access_token", access_token);
+      sessionStorage.setItem("icspl_token_type", token_type || "bearer");
+
+      setPassword("");
+      setSuccessMessage("Connexion réussie ! Votre authentification est validée.");
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          setErrorMessage("Adresse e-mail ou mot de passe incorrect.");
+        } else if (error.response?.status === 422) {
+          setErrorMessage("Veuillez vérifier les informations saisies.");
+        } else if (error.response) {
+          setErrorMessage("Une erreur est survenue. Veuillez réessayer.");
+        } else {
+          setErrorMessage(
+            "Impossible de contacter le serveur. Vérifiez que l'API est démarrée."
+          );
+        }
+      } else {
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Une erreur inattendue est survenue."
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -119,11 +169,30 @@ export default function Home() {
                 </div>
               </div>
 
+              {errorMessage && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {errorMessage}
+                </p>
+              )}
+
+              {successMessage && (
+                <p
+                  role="status"
+                  className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                >
+                  {successMessage}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full rounded-xl bg-[#789B2F] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#789B2F]/20 transition hover:bg-[#627F25] focus:outline-none focus:ring-4 focus:ring-[#789B2F]/20"
+                disabled={loading}
+                className="w-full rounded-xl bg-[#789B2F] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#789B2F]/20 transition hover:bg-[#627F25] focus:outline-none focus:ring-4 focus:ring-[#789B2F]/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Se connecter
+                {loading ? "Connexion en cours..." : "Se connecter"}
               </button>
             </form>
 
