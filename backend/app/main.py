@@ -9,6 +9,7 @@ from app.routers.stats import router as stats_router
 from app.routers.classes import router as classes_router
 from app.routers.eleves import router as eleves_router
 from app.routers.matieres import router as matieres_router
+from app.routers.notes import router as notes_router
 
 
 @asynccontextmanager
@@ -42,6 +43,7 @@ app.include_router(stats_router)
 app.include_router(classes_router)
 app.include_router(eleves_router)
 app.include_router(matieres_router)
+app.include_router(notes_router)
 
 
 @app.get(

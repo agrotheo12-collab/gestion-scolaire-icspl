@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -8,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.dependencies import CurrentUser
 from app.database import get_db
-from app.models import Classe, Eleve
-from app.schemas.eleve import EleveCreate, EleveResponse, EleveUpdate
+from app.models import Classe, Eleve, Matiere, Note
+from app.schemas.eleve import EleveCreate, EleveResponse, EleveUpdate, LigneReleve, ReleveResponse
 
 
 router = APIRouter(
@@ -191,3 +192,66 @@ def supprimer_eleve(
     db.commit()
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/{eleve_id}/releve",
+    response_model=ReleveResponse,
+    summary="Consulter le relevé de notes d'un élève",
+)
+def obtenir_releve(
+    eleve_id: int,
+    utilisateur: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+):
+    eleve = db.get(Eleve, eleve_id)
+
+    if eleve is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Élève introuvable.",
+        )
+
+    resultats = db.execute(
+        select(Note, Matiere)
+        .join(Matiere, Note.matiere_id == Matiere.id)
+        .where(Note.eleve_id == eleve_id)
+        .order_by(Matiere.nom)
+    ).all()
+
+    lignes = []
+    total_coefficients = Decimal("0.00")
+    somme_ponderee = Decimal("0.00")
+
+    for note, matiere in resultats:
+        coefficient = Decimal(matiere.coefficient)
+        valeur = Decimal(note.valeur)
+
+        total_coefficients += coefficient
+        somme_ponderee += valeur * coefficient
+
+        lignes.append(
+            LigneReleve(
+                matiere_id=matiere.id,
+                matiere=matiere.nom,
+                coefficient=coefficient,
+                note=valeur,
+            )
+        )
+
+    if total_coefficients > 0:
+        moyenne = (
+            somme_ponderee / total_coefficients
+        ).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP,
+        )
+    else:
+        moyenne = Decimal("0.00")
+
+    return ReleveResponse(
+        eleve=eleve,
+        notes=lignes,
+        total_coefficients=total_coefficients,
+        moyenne_ponderee=moyenne,
+    )

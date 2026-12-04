@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -28,3 +29,17 @@ class EleveResponse(EleveBase):
 
     id: int
     matricule: str
+
+
+class LigneReleve(BaseModel):
+    matiere_id: int
+    matiere: str
+    coefficient: Decimal
+    note: Decimal
+
+
+class ReleveResponse(BaseModel):
+    eleve: EleveResponse
+    notes: list[LigneReleve]
+    total_coefficients: Decimal
+    moyenne_ponderee: Decimal
