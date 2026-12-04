@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.routers.auth import router as auth_router
+from app.routers.stats import router as stats_router
+from app.routers.classes import router as classes_router
 
 
 @asynccontextmanager
@@ -34,6 +36,8 @@ app.add_middleware(
 
 
 app.include_router(auth_router)
+app.include_router(stats_router)
+app.include_router(classes_router)
 
 
 @app.get(
