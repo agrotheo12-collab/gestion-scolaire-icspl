@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 import api from "@/lib/api";
 
 export default function Home() {
+  const router = useRouter();
   const [email, setEmail] = useState("admin@icspl.edu.ht");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -35,7 +37,7 @@ export default function Home() {
       sessionStorage.setItem("icspl_token_type", token_type || "bearer");
 
       setPassword("");
-      setSuccessMessage("Connexion réussie ! Votre authentification est validée.");
+      router.replace("/dashboard");
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 401) {
