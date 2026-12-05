@@ -80,7 +80,7 @@ export default function MatieresPage() {
       return;
     }
 
-    chargerMatieres();
+    void Promise.resolve().then(chargerMatieres);
   }, [chargerMatieres, router]);
 
   const matieresFiltrees = useMemo(() => {

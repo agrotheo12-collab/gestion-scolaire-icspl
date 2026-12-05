@@ -150,7 +150,7 @@ export default function NotesPage() {
       return;
     }
 
-    chargerDonnees();
+    void Promise.resolve().then(chargerDonnees);
   }, [chargerDonnees, router]);
 
   const elevesParId = useMemo(
@@ -729,7 +729,7 @@ export default function NotesPage() {
                     {matieresParId.get(noteEnEdition.matiere_id)?.nom}
                   </p>
                   <p className="mt-2 text-xs text-gray-500">
-                    L'élève et la matière ne peuvent pas être modifiés ici.
+                    L&apos;élève et la matière ne peuvent pas être modifiés ici.
                   </p>
                 </div>
               )}

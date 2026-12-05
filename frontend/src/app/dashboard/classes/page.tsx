@@ -80,7 +80,7 @@ export default function ClassesPage() {
       return;
     }
 
-    chargerClasses();
+    void Promise.resolve().then(chargerClasses);
   }, [chargerClasses, router]);
 
   const classesFiltrees = useMemo(() => {
@@ -258,7 +258,7 @@ export default function ClassesPage() {
                 Liste des classes
               </h3>
               <p className="mt-1 text-sm text-gray-500">
-                Consultez et gérez les classes de l'établissement.
+                Consultez et gérez les classes de l&apos;établissement.
               </p>
             </div>
 

@@ -232,11 +232,11 @@ export default function DashboardPage() {
 
             <div className="mt-9 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h3 className="font-bold text-slate-900">
-                Gestion de l'établissement
+                Gestion de l&apos;établissement
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-500">
                 Utilisez le menu de navigation pour gérer les élèves, les
-                classes, les matières et les résultats scolaires de l'ICSPL.
+                classes, les matières et les résultats scolaires de l&apos;ICSPL.
               </p>
             </div>
 

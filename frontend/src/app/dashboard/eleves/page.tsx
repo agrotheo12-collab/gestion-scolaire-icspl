@@ -120,7 +120,7 @@ export default function ElevesPage() {
       return;
     }
 
-    chargerDonnees("", "");
+    void Promise.resolve().then(() => chargerDonnees("", ""));
   }, [router, chargerDonnees]);
 
   function ouvrirCreation() {
@@ -297,7 +297,7 @@ export default function ElevesPage() {
                   Liste des élèves
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Consultez et gérez les dossiers des élèves de l'établissement.
+                  Consultez et gérez les dossiers des élèves de l&apos;établissement.
                 </p>
               </div>
 
@@ -565,7 +565,7 @@ export default function ElevesPage() {
 
               {eleveModifie === null && (
                 <p className="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">
-                  Le matricule sera généré automatiquement lors de l'enregistrement.
+                  Le matricule sera généré automatiquement lors de l&apos;enregistrement.
                 </p>
               )}
 
